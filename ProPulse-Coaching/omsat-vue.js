@@ -3,7 +3,7 @@
 // Chargé après app.js, sans le modifier : on enveloppe viewHome (route inconnue → page OMSAT) et viewPatient (onglet en plus).
 const OM_PAR_PAGE = 6;
 
-// Couleurs ProPulse (le code OMSAT est le même que sur omsat.vercel.app).
+// Couleurs ProPulse (le code OMSAT commun vient du dossier OMSAT du dépôt).
 Object.assign(OMSAT.theme, {
   radar: [0, 119, 123], fonce: [15, 39, 54], accent: [0, 119, 123], accentPale: [239, 246, 245], clair: [231, 181, 48],
   pdfTitre: 'ProPulse Mental', pdfSousTitre: "Test OMSAT · Bilan des habiletés mentales & plan d'action",
@@ -45,7 +45,7 @@ function omsatTabHtml(p) {
     <div class="row wrap gap">
       ${enc ? `<a class="btn gold" href="#/omsat/test/${p.id}/${Math.floor(Math.min(nb, 47) / OM_PAR_PAGE)}">Reprendre (${nb}/48)</a>` : ''}
       <a class="btn primary" href="#/omsat/test/${p.id}/0" data-om="nouveau" data-pid="${p.id}">${ic('plus')} ${enc ? 'Nouveau test' : 'Faire passer le test'}</a>
-      <label class="btn ghost" title="Importer un résultat exporté depuis omsat.vercel.app">Importer<input type="file" accept="application/json,.json" data-om="importer" data-pid="${p.id}" hidden></label>
+      <label class="btn ghost" title="Importer un résultat OMSAT (fichier .json)">Importer<input type="file" accept="application/json,.json" data-om="importer" data-pid="${p.id}" hidden></label>
     </div>
   </section>
   ${liste.length ? `
@@ -108,7 +108,7 @@ function omAccueil() {
     ${clients.length ? `<div class="row wrap gap">
       <select id="omClient" class="om-select" aria-label="Client">${clients.map((p) => `<option value="${p.id}">${h(fullName(p))}${p.sport ? ' · ' + h(p.sport) : ''}</option>`).join('')}</select>
       <button class="btn primary" id="omGo">Commencer</button></div>
-      <p class="muted small mt">Le client peut aussi le faire seul sur <b>omsat.vercel.app</b> puis t'envoyer son fichier : importe-le dans l'onglet « Test OMSAT » de sa fiche.</p>`
+      <p class="muted small mt">Tu peux aussi lui envoyer le test par lien : fiche du client, onglet « Test OMSAT », « Créer un lien ».</p>`
     : `<p class="muted">Crée d'abord une fiche client.</p><a class="btn primary mt" href="#/">Mes clients</a>`}
   </section>
   <h2 class="section-title">Derniers résultats</h2>

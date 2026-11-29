@@ -11,8 +11,7 @@ elles restent sur Vercel et sont reprises telles quelles à chaque déploiement.
 
 - Menu **Test OMSAT** : choisir un client et lancer le test, liste de tous les résultats.
 - Fiche client, onglet **Test OMSAT** : faire passer le test (48 affirmations, reprise possible), historique,
-  évolution entre le premier et le dernier test, **import** d'un résultat passé seul sur omsat.vercel.app
-  (bouton « Sauvegarder (fichier) » côté client).
+  évolution entre le premier et le dernier test, **import** d'un résultat OMSAT au format .json.
 - Résultat : scores par habileté et par famille, radar, plan d'action de 12 semaines, **export PDF** au nom du client.
 - Les résultats sont dans `db.omsat` (et le test en cours dans `db.omsatEnCours`) : ils font partie des sauvegardes.
 

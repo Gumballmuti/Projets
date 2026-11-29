@@ -32,9 +32,11 @@ Durand-Bush, Salmela & Green-Demers, 2001), avec résultat automatique et plan d
 - `js/pdf.js` : export PDF. `js/app.js` : écrans et stockage.
 - `vendor/jspdf.umd.min.js` : jsPDF 2.5.2 (licence MIT, `vendor/jspdf.LICENSE`).
 
-## Hébergement (Vercel)
+## Hébergement
 
-Projet Vercel `omsat`, **Root Directory** : `OMSAT`, framework : aucun (site statique).
+Ce dossier n'est plus en ligne seul (le projet Vercel `omsat` est supprimé) : c'est la **source commune** du test,
+utilisée par l'app ProPulse Mental (`../ProPulse-Coaching`, fichiers `omsat-*.js`). Le site autonome (`index.html`,
+`js/app.js`) reste utilisable en local ou pour un nouveau déploiement.
 
 Les énoncés sont une adaptation française rédigée pour l'app, sur la structure de l'OMSAT-3 ;
 ce n'est pas la version validée scientifiquement. Outil d'auto-évaluation, pas un diagnostic.
