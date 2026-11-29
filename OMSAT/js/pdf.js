@@ -20,6 +20,7 @@
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: "mm", format: "a4" });
     const plan = D.genererPlan(res);
+    const T = D.theme;
     const W = 210, M = 16, L = W - 2 * M;
     let y = 0;
     const nom = `${res.athlete.prenom} ${res.athlete.nom}`;
@@ -30,7 +31,7 @@
       for (let i = 1; i <= n; i++) {
         doc.setPage(i);
         doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(120);
-        doc.text(propre(`OMSAT - Bilan des habiletés mentales - ${nom} - ${date}`), M, 289);
+        doc.text(propre(`${T.pdfTitre} - Bilan OMSAT - ${nom} - ${date}`), M, 289);
         doc.text(`${i} / ${n}`, W - M, 289, { align: "right" });
       }
     }
@@ -57,7 +58,7 @@
       doc.setFont("helvetica", "normal"); doc.setFontSize(10);
       const lignes = doc.splitTextToSize(propre(t), L - retrait - 4);
       saut(5);
-      doc.setFillColor(79, 70, 229);
+      doc.setFillColor(...T.accent);
       doc.circle(M + retrait, y - 1.2, 0.8, "F");
       doc.setTextColor(30, 41, 59);
       for (const l of lignes) { saut(5); doc.text(l, M + retrait + 3.5, y); y += 4.5; }
@@ -66,28 +67,28 @@
     function titre(t) {
       saut(16);
       y += 3;
-      doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(30, 27, 75);
+      doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(...T.fonce);
       doc.text(propre(t), M, y);
       y += 2;
-      doc.setDrawColor(79, 70, 229); doc.setLineWidth(0.6); doc.line(M, y, M + 20, y);
+      doc.setDrawColor(...T.accent); doc.setLineWidth(0.6); doc.line(M, y, M + 20, y);
       y += 6;
     }
 
     // En-tête
-    doc.setFillColor(30, 27, 75); doc.rect(0, 0, W, 44, "F");
-    doc.setFillColor(79, 70, 229); doc.rect(0, 44, W, 1.5, "F");
+    doc.setFillColor(...T.fonce); doc.rect(0, 0, W, 44, "F");
+    doc.setFillColor(...T.accent); doc.rect(0, 44, W, 1.5, "F");
     doc.setTextColor(255); doc.setFont("helvetica", "bold"); doc.setFontSize(22);
-    doc.text("OMSAT", M, 17);
-    doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(199, 210, 254);
-    doc.text(propre("Bilan des habiletés mentales & plan d'action"), M, 24);
+    doc.text(propre(T.pdfTitre), M, 17);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(...T.clair);
+    doc.text(propre(T.pdfSousTitre), M, 24);
     doc.setTextColor(255); doc.setFont("helvetica", "bold"); doc.setFontSize(15);
     doc.text(propre(nom), M, 35);
-    doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(199, 210, 254);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(...T.clair);
     const infos = [res.athlete.sport, res.athlete.niveau, res.athlete.age ? res.athlete.age + " ans" : "", "Test du " + date].filter(Boolean).join("  ·  ");
     doc.text(propre(infos), M, 40.5);
     // pastille score global
     doc.setFillColor(255); doc.roundedRect(W - M - 38, 11, 38, 26, 3, 3, "F");
-    doc.setTextColor(30, 27, 75); doc.setFont("helvetica", "bold"); doc.setFontSize(20);
+    doc.setTextColor(...T.fonce); doc.setFont("helvetica", "bold"); doc.setFontSize(20);
     doc.text(D.fmt(res.scores.global), W - M - 19, 25, { align: "center" });
     doc.setFontSize(8); doc.setFont("helvetica", "normal"); doc.setTextColor(100);
     doc.text("Score global / 7", W - M - 19, 32, { align: "center" });
@@ -153,15 +154,15 @@
 
     plan.phases.forEach((p, i) => {
       saut(30);
-      doc.setFillColor(238, 242, 255); doc.roundedRect(M, y - 5, L, 11, 2, 2, "F");
-      doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(67, 56, 202);
+      doc.setFillColor(...T.accentPale); doc.roundedRect(M, y - 5, L, 11, 2, 2, "F");
+      doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(...T.accent);
       doc.text(propre(`Phase ${i + 1} · ${p.periode}`), M + 3, y + 1.8);
-      doc.setTextColor(30, 27, 75);
+      doc.setTextColor(...T.fonce);
       doc.text(propre(p.titre + (p.score != null ? "  (" + D.fmt(p.score) + "/7)" : "")), W - M - 3, y + 1.8, { align: "right" });
       y += 11;
       texte("Objectif : " + p.but, { gras: true, apres: 1 });
       texte(p.note, { taille: 9, couleur: [100, 116, 139], italique: true, apres: 2 });
-      texte("Exercices", { gras: true, taille: 9.5, couleur: [67, 56, 202], apres: 0.5 });
+      texte("Exercices", { gras: true, taille: 9.5, couleur: T.accent, apres: 0.5 });
       p.exercices.forEach(e => puce(e));
       texte("Routine : " + p.routine, { retrait: 0, apres: 0.5 });
       texte("Indicateur de suivi : " + p.indicateur, { apres: 5 });

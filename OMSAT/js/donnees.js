@@ -292,5 +292,16 @@ window.OMSAT = (function () {
     }
   };
 
-  return { familles, echelles, questions, libellesEchelle, niveaux, plans };
+  // Couleurs et titre du PDF : une app hôte peut les remplacer (ex. OMSAT.theme.pdfTitre = "Mon cabinet").
+  const theme = {
+    radar: [79, 70, 229],        // profil du radar
+    fonce: [30, 27, 75],         // en-tête du PDF, titres
+    accent: [79, 70, 229],       // filets, puces, phases
+    accentPale: [238, 242, 255], // fond des titres de phase
+    clair: [199, 210, 254],      // sous-titres de l'en-tête
+    pdfTitre: "OMSAT",
+    pdfSousTitre: "Bilan des habiletés mentales & plan d'action"
+  };
+
+  return { familles, echelles, questions, libellesEchelle, niveaux, plans, theme };
 })();

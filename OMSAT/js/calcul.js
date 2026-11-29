@@ -181,8 +181,9 @@
       i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
     });
     ctx.closePath();
-    ctx.fillStyle = "rgba(79,70,229,0.22)"; ctx.fill();
-    ctx.strokeStyle = "#4f46e5"; ctx.lineWidth = 2.5 * s; ctx.stroke();
+    const rc = D.theme.radar.join(",");
+    ctx.fillStyle = `rgba(${rc},0.22)`; ctx.fill();
+    ctx.strokeStyle = `rgb(${rc})`; ctx.lineWidth = 2.5 * s; ctx.stroke();
     D.echelles.forEach((e, i) => {
       const r = R * scores[e.id] / 7;
       ctx.beginPath();
