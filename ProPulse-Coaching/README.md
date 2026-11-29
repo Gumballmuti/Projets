@@ -22,3 +22,23 @@ Fichiers :
 - `omsat-vue.js` : écrans OMSAT dans l'app et couleurs ProPulse. Chargé après `app.js`, **sans le modifier** :
   il enveloppe `viewHome` (adresse `#/omsat…`) et `viewPatient` (onglet en plus).
 - `omsat.css` : styles du module.
+
+## Envoyer le test à un client (réception automatique)
+
+Fiche client → onglet « Test OMSAT » → **Créer un lien** : message prêt à copier ou à envoyer (WhatsApp, SMS, e-mail).
+Le client ouvre `passer.html#i=…&k=…`, passe le test sur son téléphone, voit son résumé et peut télécharger son PDF.
+Son résultat arrive dans sa fiche dès que l'app du coach est ouverte (vérification à l'ouverture, au changement de page
+et toutes les 2 minutes), avec un bandeau « Nouveau résultat OMSAT ».
+
+Sécurité :
+- l'app du coach a une paire de clés (`db.omsatCle`, comprise dans les sauvegardes) ; la clé publique est dans le lien ;
+- le navigateur du client chiffre ses réponses (ECDH P-256 + HKDF + AES-GCM, `omsat-crypto.js`) avant l'envoi ;
+- `api/omsat.js` range ce texte chiffré dans **Vercel Blob privé** (`propulse-omsat`, Paris), un seul dépôt par lien ;
+  l'app du coach le récupère, le déchiffre, le range dans la fiche puis **l'efface** du serveur ;
+- l'identifiant d'invitation (16 octets aléatoires) n'est connu que du coach et du client.
+
+Limite : les invitations et la clé sont dans le navigateur du coach. Un test envoyé depuis l'ordinateur arrive sur
+l'ordinateur ; sur un autre appareil, restaurer une sauvegarde récente pour en disposer.
+
+Fichiers : `omsat-crypto.js`, `omsat-envoi.js` (côté coach, chargé après `omsat-vue.js`), `omsat-envoi.css`,
+`passer.html` + `passer.js` (page du client), `api/omsat.js` + `package.json` (fonction Vercel, `@vercel/blob`).
