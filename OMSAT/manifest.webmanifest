@@ -1,0 +1,10 @@
+{
+  "name": "OMSAT · Test des habiletés mentales",
+  "short_name": "OMSAT",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f6fb",
+  "theme_color": "#1e1b4b",
+  "lang": "fr",
+  "icons": [{ "src": "icone.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
