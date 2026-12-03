@@ -1,0 +1,26 @@
+/* Envoi du test OMSAT par lien (app du coach) et page du client (passer.html) */
+.oe-tete { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.oe-tete > div { flex: 1; min-width: 220px; }
+.oe-liste { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.oe-liste li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--mint); border-radius: 10px; padding: 8px 12px; }
+.oe-liste li > span:nth-child(2) { flex: 1; min-width: 160px; }
+.oe-pt { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); flex: none; animation: oe-pulse 2s ease-in-out infinite; }
+@keyframes oe-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .oe-pt { animation: none; } }
+.oe-msg { margin-top: 14px; font-size: 14px; background: var(--mint); }
+.oe-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.oe-notice a.btn { color: var(--navy); }
+
+/* Page du client */
+body.passer main { max-width: 760px; }
+.passer-tag { font: 700 12px var(--head); letter-spacing: 2px; text-transform: uppercase; color: var(--gold); }
+.passer-carte { display: flex; flex-direction: column; gap: 12px; }
+.passer-carte h1 { font-size: 26px; }
+.passer-form .field { margin-bottom: 4px; }
+.passer-form .lbl { margin: 8px 0 6px; }
+.passer-large { width: 100%; padding: 14px 18px; font-size: 15px; }
+.passer-prog { top: 0; }
+.passer-score { display: flex; align-items: baseline; gap: 10px; background: var(--navy); color: #fff; border-radius: 12px; padding: 14px 18px; }
+.passer-score b { font: 800 34px var(--head); color: var(--gold); }
+.passer-score span { opacity: .85; }
+body.passer .top { position: static; }
