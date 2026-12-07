@@ -374,7 +374,7 @@ a.menu__card:hover, a.menu__card:focus-visible { border-color: var(--accent); ba
 .manifesto__foot { margin-top: 48px; }
 
 /* ---------- Services (accueil) ---------- */
-.services-teaser { padding-bottom: clamp(90px, 12vw, 180px); }
+.services-teaser { padding-block: clamp(80px, 10vw, 150px) clamp(90px, 12vw, 180px); }
 .srv-list { border-top: 1px solid var(--line); }
 .srv { border-bottom: 1px solid var(--line); position: relative; }
 .srv a {
