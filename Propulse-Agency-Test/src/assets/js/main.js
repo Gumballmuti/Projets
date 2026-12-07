@@ -305,7 +305,7 @@
       gsap.fromTo(el, { yPercent: 0 }, { yPercent: amt, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
     });
 
-    $$('.srv, .faq__chat, .stat-card, .mental__card, .mental__for, .mental__intro, .case__visual, .case__body, .footer__grid > *').forEach(function (el) {
+    $$('.srv, .faq__chat, .stat-card, .mental__card, .mental__for, .mental__intro, .mental__profiles li, .footer__grid > *').forEach(function (el) {
       gsap.from(el, { y: 50, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 92%' } });
     });
 
@@ -344,7 +344,7 @@
      Mode doux (« réduire les animations ») : simples fondus, sans mouvement
      --------------------------------------------------------------- */
   if (hasGsap && reduceMotion) {
-    var soft = '.section-head, .manifesto__text, .srv, .agency__text, .agency__visual, .stat-card, .stack__card, .faq__chat, .mental__card, .mental__for, .mental__intro, .case__visual, .case__body, .contact > *';
+    var soft = '.section-head, .manifesto__text, .srv, .agency__text, .agency__visual, .stat-card, .stack__card, .faq__chat, .mental__card, .mental__for, .mental__intro, .mental__profiles li, .contact > *';
     gsap.set(soft, { opacity: 0 });
     ScrollTrigger.batch(soft, {
       start: 'top 92%',
