@@ -30,11 +30,11 @@ export async function analyser(id: string) {
       etape: undefined,
       erreur: null,
       url: infos.url || fiche.url,
-      plateforme: infos.plateforme,
+      plateforme: fiche.origine === "texte" ? "texte" : infos.plateforme,
       lecture: infos.lecture,
       titre: recette.titre,
       auteur: infos.auteur || fiche.auteur,
-      source: fiche.fichier ? (video ? "vidéo envoyée" : "captures envoyées")
+      source: fiche.origine === "texte" ? "texte collé" : fiche.fichier ? (video ? "vidéo envoyée" : "captures envoyées")
         : infos.images.length ? "description + images" : vue ? "description + vidéo" : "description",
       donnees: recette as unknown as Record<string, unknown>,
       image: fiche.image || !!infos.miniature,

@@ -48,6 +48,7 @@ Règles :
 - N'invente pas d'ingrédients absents des sources. Si une quantité n'est pas donnée, écris l'ingrédient sans quantité ou avec « (quantité non précisée) ». Garde les unités telles quelles : g, ml, c. à s., etc.
 - remarque : une phrase courte sur ce qui manque ou a été estimé, sinon "".
 - complete : true si les sources suffisent pour cuisiner la recette, false sinon.
+- Le « texte ajouté à la main » peut être une recette copiée ou une conversation (par exemple avec ChatGPT) : garde seulement la recette finale, telle qu'elle a été arrêtée, et ignore les questions, les politesses et les versions abandonnées. Rédige-la en français même si le texte est dans une autre langue.
 - Si la vidéo ne contient aucune recette, mets complete = false, titre = le sujet de la vidéo, et laisse les listes vides.`;
 
 export async function redigerRecette(infos: InfosVideo, video: Buffer | null, texteManuel = ""): Promise<Recette> {

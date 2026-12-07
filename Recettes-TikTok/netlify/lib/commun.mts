@@ -17,6 +17,7 @@ export interface Fiche {
   maj_le?: string;
   etape?: "televersement" | "attente" | "analyse"; // « analyse » dès qu'une fonction a commencé le travail
   fichier?: boolean; // vidéo envoyée en fichier plutôt qu'un lien
+  origine?: "texte"; // recette tirée d'un texte collé (conversation ChatGPT, recette copiée…)
   plateforme?: string;
   lecture?: string; // comment la publication a pu être lue
   texte?: string; // recette collée à la main, le cas échéant

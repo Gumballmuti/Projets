@@ -76,6 +76,23 @@ async function routesRecettes(req: Request, [ressource, id, action, numero]: str
     return json({ id: fiche.id }, 201);
   }
 
+  // Texte collé (conversation ChatGPT, recette copiée…) : pas de vidéo, Gemini lit seulement le texte
+  if (id === "texte" && !action && req.method === "POST") {
+    const { texte } = await req.json().catch(() => ({}));
+    const contenu = String(texte ?? "").trim();
+    if (contenu.length < 20) return json({ erreur: "Colle un texte un peu plus long (la recette ou la conversation)." }, 400);
+    if (contenu.length > 60000) return json({ erreur: "Texte trop long (60 000 caractères maximum)." }, 400);
+    const maintenant = new Date().toISOString();
+    const fiche: Fiche = {
+      id: Date.now().toString(36) + randomBytes(3).toString("hex"),
+      url: "", lien: "", statut: "en_cours", erreur: null, titre: "", auteur: "", source: "", fichier: true,
+      origine: "texte", texte: contenu, donnees: null, image: false, cree_le: maintenant, maj_le: maintenant, etape: "attente",
+    };
+    await ecrireFiche(fiche);
+    await lancerAnalyse(req, proprio, fiche.id);
+    return json({ id: fiche.id }, 201);
+  }
+
   // Vidéo envoyée en fichier : on crée la fiche, la page envoie ensuite les morceaux
   if (id === "fichier" && !action && req.method === "POST") {
     const maintenant = new Date().toISOString();

@@ -42,6 +42,8 @@ textarea { min-height: 120px; resize: vertical; }
 .message { font-size: 14px; margin-top: 8px; color: var(--erreur); min-height: 0; }
 .message.info { color: var(--doux); }
 .fichier { margin-top: 8px; width: 100%; }
+.ajout .ligne.autres button { flex: 1; min-width: 0; white-space: nowrap; font-size: 15px; padding: 10px 8px; }
+#nTexte { min-height: 260px; }
 .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-top: 14px; }
 .carte { background: var(--carte); border: 1px solid var(--bord); border-radius: 16px; overflow: hidden;
   cursor: pointer; display: flex; flex-direction: column; }
@@ -96,7 +98,10 @@ ol.etapes li.faite::before { background: var(--ok); content: "✓"; }
       <button type="button" id="coller" title="Coller depuis le presse-papiers">📋</button>
       <button class="principal" id="ajouter">Ajouter</button>
     </div>
-    <button type="button" class="fichier" id="choisirVideo">🎞️ Envoyer une vidéo ou des captures</button>
+    <div class="ligne autres">
+      <button type="button" class="fichier" id="choisirVideo">🎞️ Vidéo ou captures</button>
+      <button type="button" class="fichier" id="collerTexte">📝 Coller un texte</button>
+    </div>
     <input type="file" id="fichierVideo" accept="video/*,image/*" multiple hidden>
     <div class="message" id="message"></div>
   </form>
@@ -104,7 +109,7 @@ ol.etapes li.faite::before { background: var(--ok); content: "✓"; }
   <input type="search" id="recherche" placeholder="Rechercher une recette ou un ingrédient…">
 
   <div class="grille" id="grille"></div>
-  <div class="vide" id="vide" hidden>Aucune recette pour l'instant.<br>Colle le lien d'une vidéo (TikTok, Instagram, YouTube, Facebook…)<br>ou envoie une vidéo depuis ton téléphone.</div>
+  <div class="vide" id="vide" hidden>Aucune recette pour l'instant.<br>Colle le lien d'une vidéo (TikTok, Instagram, YouTube, Facebook…)<br>envoie une vidéo depuis ton téléphone, ou colle un texte (par exemple une conversation ChatGPT).</div>
 </main>
 
 <div id="fiche"></div>
@@ -172,7 +177,38 @@ function lancerIci(r) {
   api(`/api/recettes/${r.id}/analyser`, { method: "POST" }).catch(() => {}).finally(charger);
 }
 
+// Texte collé (conversation ChatGPT, recette copiée…) : l'app en tire la recette, sans vidéo.
+async function ajouterTexte(texte) {
+  $("#message").textContent = "";
+  $("#message").className = "message";
+  await api("/api/recettes/texte", { method: "POST", body: JSON.stringify({ texte }) });
+  await charger();
+}
+
+function ouvrirCollage() {
+  ficheOuverte = null;
+  $("#fiche").innerHTML = `<div class="barre"><button data-action="fermer">‹ Retour</button></div><article><div class="edition">
+    <h2>Coller un texte</h2>
+    <p class="meta">Une conversation avec ChatGPT, une recette copiée d'un site, d'un livre ou d'un message… L'app en tire la recette finale et la rédige en français.</p>
+    <textarea id="nTexte" rows="14" placeholder="Colle le texte ici"></textarea>
+    <div class="actions"><button class="principal" data-action="creerTexte">Rédiger la recette</button><button data-action="fermer">Annuler</button></div>
+  </div></article>`;
+  $("#fiche").classList.add("ouverte");
+  document.body.style.overflow = "hidden";
+  $("#nTexte").focus();
+}
+
 async function ajouter(lien) {
+  // Pas de lien, mais un vrai texte collé dans le champ : on le traite comme un texte.
+  if (!/https?:\/\//.test(lien) && lien.trim().length > 40) {
+    try {
+      await ajouterTexte(lien);
+      $("#lien").value = "";
+    } catch (e) {
+      $("#message").textContent = e.message;
+    }
+    return;
+  }
   $("#message").textContent = "";
   $("#message").className = "message";
   $("#ajouter").disabled = true;
@@ -194,7 +230,8 @@ function ouvrir(id) {
   if (!r) return;
   ficheOuverte = r;
   const f = $("#fiche");
-  const lienTikTok = r.url ? `<a href="${echapper(r.url)}" target="_blank" rel="noopener">Voir sur ${echapper(r.plateforme || "la plateforme")} ↗</a>` : "<span>Vidéo envoyée</span>";
+  const lienTikTok = r.url ? `<a href="${echapper(r.url)}" target="_blank" rel="noopener">Voir sur ${echapper(r.plateforme || "la plateforme")} ↗</a>`
+    : `<span>${r.origine === "texte" ? "Texte collé" : "Vidéo envoyée"}</span>`;
   let corps;
   if (r.statut === "en_cours") {
     corps = `<h2>Analyse en cours…</h2><p class="meta">Je lis la description et je regarde la vidéo. Ça prend environ 30 secondes à 2 minutes — tu peux fermer cette fiche.</p><div class="roue"></div>`;
@@ -298,6 +335,16 @@ $("#fiche").addEventListener("click", async e => {
   if (!action) return;
   try {
     if (action === "fermer") fermer();
+    if (action === "creerTexte") {
+      const bouton = e.target.closest("button");
+      bouton.disabled = true;
+      try {
+        await ajouterTexte($("#nTexte").value);
+        fermer();
+      } finally {
+        bouton.disabled = false;
+      }
+    }
     if (action === "copier") { await navigator.clipboard.writeText(enTexte(r)); e.target.textContent = "Copié ✓"; }
     if (action === "modifier") editer(r);
     if (action === "annuler") ouvrir(r.id);
@@ -323,6 +370,7 @@ $("#grille").addEventListener("click", e => {
 });
 $("#formAjout").addEventListener("submit", e => { e.preventDefault(); if ($("#lien").value.trim()) ajouter($("#lien").value); });
 $("#choisirVideo").addEventListener("click", () => $("#fichierVideo").click());
+$("#collerTexte").addEventListener("click", ouvrirCollage);
 $("#fichierVideo").addEventListener("change", async e => {
   const fichiers = [...e.target.files];
   e.target.value = "";

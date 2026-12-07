@@ -59,6 +59,8 @@ TikTok bloque parfois les serveurs. Sur la fiche en erreur :
   pour YouTube, Gemini regarde la vidéo directement à partir du lien.
 - **Carrousels de photos TikTok** (publications à faire défiler) : toutes les images sont récupérées et lues,
   y compris le texte écrit dessus.
+- **Texte collé** : bouton « 📝 Coller un texte » — une conversation avec ChatGPT, une recette copiée d'un site
+  ou d'un message… L'app en tire la recette finale et la rédige en français, même si le texte est dans une autre langue.
 - **Fichier** : bouton « 🎞️ Envoyer une vidéo ou des captures » (une vidéo, ou jusqu'à 35 captures d'écran) — pour une vidéo enregistrée sur le téléphone
   ou un enregistrement d'écran (150 Mo max). Ça marche quelle que soit la plateforme, même quand elle bloque les liens
   (compte privé, Snapchat…). La vidéo est effacée une fois analysée.
