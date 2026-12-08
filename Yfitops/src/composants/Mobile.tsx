@@ -1,4 +1,4 @@
-import { ChevronDown, Home, Library, ListMusic, MoreHorizontal, Pause, Play, PictureInPicture2, Search } from "lucide-react";
+import { ChevronDown, Home, Library, ListMusic, MoreHorizontal, Pause, Play, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useInterface } from "../etat/Interface";
@@ -91,8 +91,7 @@ export function LecteurPleinEcran() {
         <Progression />
         <Commandes grand />
         <div className="plein-ecran-outils">
-          <button className={"icone" + (l.mini ? " actif" : "")} aria-label="Mini-lecteur" title="Mini-lecteur"
-            onClick={() => { if (!l.mini) fermer(); l.basculerMini(); }}><PictureInPicture2 size={22} /></button>
+          <span />
           <button className={"icone" + (file ? " actif" : "")} aria-label="File d'attente" onClick={() => setFile(!file)}><ListMusic size={22} /></button>
         </div>
       </div>

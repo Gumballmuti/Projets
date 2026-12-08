@@ -41,7 +41,6 @@ function useValeur() {
   chargementRef.current = chargement;
   const [volume, setVolume] = useState(() => lire("musique.volume", 0.8));
   const [muet, setMuet] = useState(false);
-  const [mini, setMini] = useState(false);
   const toast = useToast();
   const biblio = useBiblio();
   const ajouterRecent = useRef(biblio.ajouterRecent);
@@ -146,7 +145,6 @@ function useValeur() {
     const evenements: [string, () => void][] = [
       ["play", jouer], ["pause", pause], ["ended", fin], ["waiting", attente], ["playing", pret],
       ["canplay", pret], ["error", erreur], ["timeupdate", temps], ["apercu", apercu], ["emptied", pret],
-      ["mini", () => setMini(audio.mini)], ["pasdevideo", () => toast("Pas de vidéo pour ce titre : c'est un extrait")],
     ];
     evenements.forEach(([e, f]) => audio.addEventListener(e, f));
     return () => evenements.forEach(([e, f]) => audio.removeEventListener(e, f));
@@ -198,8 +196,6 @@ function useValeur() {
       aller: (secondes: number) => { audio.currentTime = secondes; ecrire("musique.temps", Math.floor(secondes)); },
       changerVolume: (v: number) => { setVolume(v); setMuet(false); },
       basculerMuet: () => setMuet((m) => !m),
-      mini,
-      basculerMini: () => audio.basculerMini(),
       /** Le bouton lecture d'une playlist : pause si c'est déjà elle qui joue. */
       jouerContexte(liste: Titre[], contexte: Contexte, options: { aleatoire?: boolean } = {}) {
         if (etat.contexte?.id === contexte.id && etat.contexte.type === contexte.type && etat.enCours && options.aleatoire === undefined) {
@@ -221,7 +217,7 @@ function useValeur() {
         maj((s) => lancer(s, { position, enCours: s.liste[s.ordre[position]], depuisFile: false }));
       },
     };
-  }, [etat, enLecture, chargement, volume, muet, mini, audio, jouer, suivant, precedent, basculerLecture, basculerAleatoire, maj, toast]);
+  }, [etat, enLecture, chargement, volume, muet, audio, jouer, suivant, precedent, basculerLecture, basculerAleatoire, maj, toast]);
 
   // Écran verrouillé, casque Bluetooth, touches multimédia
   useEffect(() => {
