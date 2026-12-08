@@ -637,6 +637,20 @@ a.panneau-titre:hover { text-decoration: underline; }
 /* Lecteur YouTube : invisible (seul le son compte), sauf s'il faut le toucher une fois pour lancer le son (iPhone) */
 .lecteur-youtube { position: fixed; left: 0; bottom: 0; width: 200px; height: 200px; opacity: 0; pointer-events: none; z-index: -1; overflow: hidden; }
 .lecteur-youtube p, .lecteur-youtube button { display: none; }
+/* Mini-lecteur : la vidéo visible en petit, au-dessus de la barre de lecture / du mini-lecteur */
+.lecteur-youtube.mini {
+  opacity: 1; pointer-events: auto; z-index: 45; left: auto; right: 12px; bottom: 88px; width: min(320px, 60vw); height: auto;
+  background: var(--menu); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.6); padding: 0 0 8px;
+}
+.lecteur-youtube.mini iframe { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 8px 8px 0 0; display: block; }
+.lecteur-youtube.mini .aide-mini { display: block; margin: 8px 36px 0 10px; font-size: 12px; line-height: 1.35; color: var(--doux); }
+.lecteur-youtube.mini .fermer-mini {
+  display: grid; place-items: center; position: absolute; right: 6px; bottom: 6px; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--survol); color: #fff; font-size: 13px;
+}
+@media (max-width: 767px) {
+  .lecteur-youtube.mini { bottom: calc(130px + var(--securite-bas)); right: 8px; width: min(300px, 75vw); }
+}
 .lecteur-youtube iframe { width: 100%; height: 100%; border: 0; }
 .lecteur-youtube.visible {
   opacity: 1; pointer-events: auto; z-index: 100; inset: 0; width: auto; height: auto; background: rgba(0,0,0,.85);
@@ -644,7 +658,8 @@ a.panneau-titre:hover { text-decoration: underline; }
 }
 .lecteur-youtube.visible iframe { width: min(80vw, 320px); height: min(80vw, 320px); border-radius: 8px; }
 .lecteur-youtube.visible p { display: block; max-width: 320px; margin: 0; font-weight: 600; }
-.lecteur-youtube.visible button { display: inline-flex; }
+.lecteur-youtube.visible button.annuler { display: inline-flex; }
+.lecteur-youtube.visible .aide-mini, .lecteur-youtube.visible .fermer-mini { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }

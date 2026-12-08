@@ -65,6 +65,8 @@ export class Moteur extends EventTarget {
   paused = true;
   /** Le navigateur (iPhone) attend un toucher sur la vidéo pour accepter de lancer le son. */
   bloque = false;
+  /** La vidéo est affichée en petit cadre : on peut la passer en « image dans l'image » du téléphone. */
+  mini = false;
 
   constructor() {
     super();
@@ -89,13 +91,20 @@ export class Moteur extends EventTarget {
         this.boite = Object.assign(document.createElement("div"), { className: "lecteur-youtube" });
         const zone = document.createElement("div");
         const aide = Object.assign(document.createElement("p"), { textContent: "Touche la vidéo pour lancer le son. Ensuite, la lecture s'enchaînera toute seule." });
-        const annuler = Object.assign(document.createElement("button"), { textContent: "Annuler", className: "bouton-contour" });
+        const annuler = Object.assign(document.createElement("button"), { textContent: "Annuler", className: "bouton-contour annuler" });
         annuler.onclick = () => this.pause();
-        this.boite.append(zone, aide, annuler);
+        const aideMini = Object.assign(document.createElement("p"), {
+          className: "aide-mini",
+          textContent: "Touche ⛶ dans la vidéo, puis le bouton « image dans l'image » : elle reste en petit par-dessus tes autres apps (Maps…).",
+        });
+        const fermer = Object.assign(document.createElement("button"), { textContent: "✕", className: "fermer-mini", title: "Fermer le mini-lecteur" });
+        fermer.setAttribute("aria-label", "Fermer le mini-lecteur");
+        fermer.onclick = () => this.basculerMini(false);
+        this.boite.append(zone, aide, annuler, aideMini, fermer);
         document.body.append(this.boite);
         this.lecteurYT = new YT.Player(zone, {
           width: 200, height: 200,
-          playerVars: { playsinline: 1, controls: 0, disablekb: 1, rel: 0, fs: 0, iv_load_policy: 3, origin: location.origin },
+          playerVars: { playsinline: 1, controls: 1, disablekb: 1, rel: 0, fs: 1, iv_load_policy: 3, origin: location.origin },
           events: {
             onReady: () => { this.lecteurYT.setVolume(this.niveau * 100); ok(this.lecteurYT); },
             onStateChange: (e: any) => this.etatYT(e.data),
@@ -104,6 +113,18 @@ export class Moteur extends EventTarget {
         });
       }))
       .catch((e) => { this.pretYT = null; throw e; }));
+  }
+
+  /** Affiche (ou cache) la vidéo en petit cadre en bas de l'écran. */
+  async basculerMini(oui = !this.mini) {
+    if (oui && this.mode !== "youtube") {
+      this.emettre("pasdevideo");
+      return;
+    }
+    await this.yt().catch(() => null);
+    this.mini = oui;
+    this.boite?.classList.toggle("mini", oui);
+    this.emettre("mini");
   }
 
   private debloquer(oui: boolean) {
@@ -241,6 +262,7 @@ export class Moteur extends EventTarget {
 
   private lancerApercu(depart: number) {
     this.debloquer(false);
+    if (this.mini) this.basculerMini(false); // un extrait n'a pas de vidéo
     this.garder(false); // l'extrait est lu dans la page : il sert lui-même de lecteur
     if (!this.titre?.apercu) {
       this.mode = "aucun";

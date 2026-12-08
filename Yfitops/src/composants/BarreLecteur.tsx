@@ -1,4 +1,4 @@
-import { ListMusic, PanelRight, Volume, Volume1, Volume2, VolumeX } from "lucide-react";
+import { ListMusic, PanelRight, PictureInPicture2, Volume, Volume1, Volume2, VolumeX } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useInterface } from "../etat/Interface";
 import { useLecteur } from "../etat/Lecteur";
@@ -33,6 +33,8 @@ export default function BarreLecteur() {
         <Progression />
       </div>
       <div className="barre-droite">
+        <button className={"icone" + (l.mini ? " actif" : "")} title="Mini-lecteur" aria-label="Mini-lecteur"
+          onClick={l.basculerMini}><PictureInPicture2 size={18} /></button>
         <button className={"icone" + (ui.panneau === "enCours" ? " actif" : "")} title="Vue « En cours de lecture »"
           aria-label="Vue « En cours de lecture »" onClick={() => ui.basculerPanneau("enCours")}><PanelRight size={18} /></button>
         <button className={"icone" + (ui.panneau === "file" ? " actif" : "")} title="File d'attente" aria-label="File d'attente"
