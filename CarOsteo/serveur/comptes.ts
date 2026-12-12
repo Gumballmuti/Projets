@@ -54,6 +54,7 @@ export function magasin() {
     lire: <T,>(cle: string) => brut.lire<T>(p + cle),
     ecrire: (cle: string, valeur: unknown) => brut.ecrire(p + cle, valeur),
     supprimer: (cle: string) => brut.supprimer(p + cle),
+    lister: async (prefixe: string) => (await brut.lister(p + prefixe)).map((c) => c.slice(p.length)),
   };
 }
 
