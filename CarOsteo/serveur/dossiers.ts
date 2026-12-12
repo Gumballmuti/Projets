@@ -148,7 +148,41 @@ async function enregistrer(d: Dossier): Promise<Dossier> {
   index.push(resume(d));
   index.sort((a, b) => a.last_name.localeCompare(b.last_name, "fr") || a.first_name.localeCompare(b.first_name, "fr"));
   await magasin().ecrire("index.json", index);
+  await copieDuJour([d]);
   return d;
+}
+
+// ---------- Copie du jour ----------
+// « historique/AAAA-MM-JJ.json » : tous les dossiers du compte, au format d'export (réimportable).
+// Faite à l'ouverture de l'app puis mise à jour à chaque fiche ou séance enregistrée ; les 30 derniers jours sont gardés.
+// Rien de ce qui a existé dans la journée n'en disparaît : un dossier ou une séance supprimés y restent.
+
+const GARDER_JOURS = 30;
+const HISTO = "historique/";
+interface Copie { exporte_le: string; dossiers: Dossier[] }
+
+const jourDe = (d = new Date()) => d.toLocaleDateString("sv", { timeZone: "Europe/Brussels" });
+
+/** Ajoute ces dossiers à la copie du jour (la crée avec tous les dossiers si elle n'existe pas encore). */
+async function copieDuJour(changes?: Dossier[]) {
+  const m = magasin();
+  const cle = `${HISTO}${jourDe()}.json`;
+  const copie = await m.lire<Copie>(cle);
+  let entrants = changes;
+  if (!copie || !entrants) {
+    const index = await lireIndex();
+    entrants = [];
+    for (let i = 0; i < index.length; i += 8) {
+      entrants.push(...(await Promise.all(index.slice(i, i + 8).map((r) => m.lire<Dossier>(`p/${r.id}.json`)))).filter((d): d is Dossier => !!d));
+    }
+  }
+  const parId = new Map((copie?.dossiers ?? []).map((d) => [d.patient.id, d]));
+  for (const d of entrants) {
+    const avant = parId.get(d.patient.id)?.seances ?? [];
+    parId.set(d.patient.id, { patient: d.patient, seances: trier([...new Map([...avant, ...d.seances].map((s) => [s.id, s])).values()]) });
+  }
+  await m.ecrire(cle, { exporte_le: new Date().toISOString(), dossiers: [...parId.values()] } satisfies Copie);
+  if (!copie) for (const vieux of (await m.lister(HISTO)).sort().slice(0, -GARDER_JOURS)) await m.supprimer(vieux);
 }
 
 const cleNom = (nom: string, prenom: string) =>
@@ -187,6 +221,7 @@ async function importer(corps: Corps) {
   const complet = [...index, ...nouveaux.map(resume)];
   complet.sort((a, b) => a.last_name.localeCompare(b.last_name, "fr") || a.first_name.localeCompare(b.first_name, "fr"));
   await magasin().ecrire("index.json", complet);
+  if (nouveaux.length) await copieDuJour(nouveaux);
   return {
     importes: nouveaux.length,
     seances: nouveaux.reduce((n, d) => n + d.seances.length, 0),
@@ -195,7 +230,7 @@ async function importer(corps: Corps) {
   };
 }
 
-/** Routes /api/patients/..., /api/import et /api/export. */
+/** Routes /api/patients/..., /api/import, /api/export et /api/historique. */
 export async function routesDossiers(methode: string, chemin: string[], corps: Corps): Promise<unknown> {
   const [ressource, id, sous, seanceId] = chemin;
 
@@ -206,10 +241,22 @@ export async function routesDossiers(methode: string, chemin: string[], corps: C
     return { exporte_le: new Date().toISOString(), dossiers: await Promise.all(index.map((r) => lireDossier(r.id))) };
   }
 
+  if (ressource === "historique" && methode === "GET") {
+    if (!id) return (await magasin().lister(HISTO)).map((c) => c.slice(HISTO.length, -5)).sort().reverse();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(id)) throw new ErreurDossier("Date invalide");
+    const copie = await magasin().lire<Copie>(`${HISTO}${id}.json`);
+    if (!copie) throw new ErreurDossier("Pas de copie ce jour-là", 404);
+    return copie;
+  }
+
   if (ressource !== "patients") throw new ErreurDossier("Adresse inconnue", 404);
 
   if (!id) {
-    if (methode === "GET") return lireIndex();
+    if (methode === "GET") {
+      // ouverture de l'app : la copie du jour est faite si elle n'existe pas encore
+      if (!(await magasin().lire(`${HISTO}${jourDe()}.json`))) await copieDuJour();
+      return lireIndex();
+    }
     if (methode === "POST") return enregistrer({ patient: nettoyerPatient(corps), seances: [] });
     throw new ErreurDossier("Méthode non gérée", 405);
   }

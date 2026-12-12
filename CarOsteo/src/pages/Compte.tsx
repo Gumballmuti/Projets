@@ -50,15 +50,19 @@ function MonCompte() {
     }
   };
 
-  const exporter = async () => {
-    const donnees = await appel("export");
+  const telecharger = (donnees: unknown, jour: string) => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(donnees, null, 2)], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = `carosteo-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `carosteo-sauvegarde-${jour}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
+  const exporter = async () => telecharger(await appel("export"), new Date().toISOString().slice(0, 10));
+
+  const [copies, setCopies] = useState<string[]>([]);
+  useEffect(() => { appel<string[]>("historique").then(setCopies).catch(() => {}); }, []);
+  const dateLisible = (jour: string) => new Date(`${jour}T12:00`).toLocaleDateString("fr-BE", { weekday: "long", day: "numeric", month: "long" });
 
   return (
     <>
@@ -80,6 +84,15 @@ function MonCompte() {
         <h2>Sauvegarde</h2>
         <p className="discret" style={{ margin: 0 }}>Télécharge tous tes dossiers patients dans un fichier. Garde-le dans un endroit sûr : il contient des données de santé en clair.</p>
         <div><button className="bouton leger" onClick={exporter}><Download size={18} />Exporter mes dossiers</button></div>
+        <h3 style={{ margin: "8px 0 0" }}>Copies automatiques</h3>
+        <p className="discret" style={{ margin: 0 }}>Chaque jour, une copie de tous tes dossiers est faite en ligne à l'ouverture de l'app et mise à jour à chaque fiche ou séance enregistrée. Les 30 derniers jours sont gardés, même si ton ordinateur tombe en panne. Une fiche supprimée reste dans la copie du jour. Pour récupérer une copie : télécharge-la, puis importe-la ci-dessus.</p>
+        {copies.length ? (
+          <div className="ligne" style={{ flexWrap: "wrap" }}>
+            {copies.map((jour) => (
+              <button key={jour} className="bouton leger" onClick={async () => telecharger(await appel(`historique/${jour}`), jour)}><Download size={18} />{dateLisible(jour)}</button>
+            ))}
+          </div>
+        ) : <p className="discret" style={{ margin: 0 }}>La première copie sera faite à ta prochaine ouverture de l'app.</p>}
       </section>
     </>
   );
