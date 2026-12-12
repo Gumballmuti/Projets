@@ -70,22 +70,32 @@ cpSync(join(src, 'assets'), join(out, 'assets'), { recursive: true });
 for (const f of readdirSync(join(src, 'static'))) cpSync(join(src, 'static', f), join(out, f), { recursive: true });
 
 const urls = [];
+const today = new Date().toISOString().slice(0, 10);
 for (const f of readdirSync(join(src, 'pages'))) {
   const { meta, body } = readPage(join(src, 'pages', f));
-  const html = render(`{{> layout-top}}${body}{{> layout-bottom}}`, pageCtx(meta));
+  let html = render(`{{> layout-top}}${body}{{> layout-bottom}}`, pageCtx(meta));
+  // Questions fréquentes de la page : données structurées FAQPage pour les moteurs de recherche
+  const strip = (t) => t.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+  const qa = [...html.matchAll(/class="faq__bubble">(.*?)<\/h3>[\s\S]*?<div class="faq__bubble"><p>([\s\S]*?)<\/p>/g),
+    ...html.matchAll(/class="seo-faq__item"><h3>(.*?)<\/h3><p>([\s\S]*?)<\/p>/g)]
+    .map((m) => ({ '@type': 'Question', name: strip(m[1]), acceptedAnswer: { '@type': 'Answer', text: strip(m[2]) } }));
+  if (qa.length) {
+    const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa });
+    html = html.replace('</head>', `  <script type="application/ld+json">${ld}</script>\n</head>`);
+  }
   writeFileSync(join(out, f), html);
   // Copie en dossier (/page/index.html) : la page répond aussi à « /page/ », quel que soit l'hébergeur
   if (meta.path !== '/' && f !== '404.html') {
     mkdirSync(join(out, meta.path), { recursive: true });
     writeFileSync(join(out, meta.path, 'index.html'), html);
   }
-  if (!meta.noindex) urls.push(meta.path);
+  if (!meta.noindex) urls.push({ path: meta.path, priority: meta.priority || '0.3' });
 }
 
 writeFileSync(
   join(out, 'sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
-    .map((u) => `  <url><loc>${site.url}${u}</loc></url>`)
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...urls].sort((a, b) => b.priority.localeCompare(a.priority))
+    .map((u) => `  <url>\n    <loc>${site.url}${u.path}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${u.priority >= '0.9' ? 'monthly' : 'yearly'}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`)
     .join('\n')}\n</urlset>\n`
 );
 writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
