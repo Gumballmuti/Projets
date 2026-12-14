@@ -56,8 +56,18 @@ export function identifiantValide(identifiant: string): boolean {
 
 const hacher = (motDePasse: string, sel: string) => scryptSync(motDePasse, sel, 32).toString("hex");
 
+// Comptes gardés en mémoire : chaque appel à l'API vérifie la session, et chaque lecture du Blob est facturée.
+// Un mot de passe changé ou un compte supprimé depuis une autre instance reste valable ici au plus 5 minutes.
+const CINQ_MINUTES = 5 * 60 * 1000;
+const comptesConnus = new Map<string, { compte: Utilisateur; le: number }>();
+
 export async function lireUtilisateur(identifiant: string): Promise<Utilisateur | null> {
-  return magasinBrut().lire<Utilisateur>(`u/${identifiant}.json`);
+  const connu = comptesConnus.get(identifiant);
+  if (connu && Date.now() - connu.le < CINQ_MINUTES) return connu.compte;
+  const compte = await magasinBrut().lire<Utilisateur>(`u/${identifiant}.json`);
+  if (compte) comptesConnus.set(identifiant, { compte, le: Date.now() });
+  else comptesConnus.delete(identifiant);
+  return compte;
 }
 
 export async function listerUtilisateurs(): Promise<Utilisateur[]> {
@@ -73,6 +83,7 @@ export async function enregistrerMotDePasse(identifiant: string, motDePasse: str
     identifiant, sel, hash: hacher(motDePasse, sel), cree_le: cree_le ?? new Date().toISOString(),
   };
   await magasinBrut().ecrire(`u/${identifiant}.json`, compte);
+  comptesConnus.set(identifiant, { compte, le: Date.now() });
 }
 
 /** Supprime le compte et toutes ses données. */
@@ -80,6 +91,7 @@ export async function supprimerUtilisateur(identifiant: string) {
   const brut = magasinBrut();
   for (const cle of await brut.lister(`d/${identifiant}/`)) await brut.supprimer(cle);
   await brut.supprimer(`u/${identifiant}.json`);
+  comptesConnus.delete(identifiant);
 }
 
 // ---------- Sessions ----------
